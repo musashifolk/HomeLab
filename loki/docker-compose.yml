@@ -1,6 +1,6 @@
 services:
   loki:
-    image: grafana/loki:latest
+    image: grafana/loki:3.3.2
     container_name: loki
     ports:
       - "3100:3100"
@@ -13,7 +13,7 @@ services:
       - traefik_default
 
   promtail:
-    image: grafana/promtail:latest
+    image: grafana/promtail:3.3.2
     container_name: promtail
     volumes:
       - ./promtail-config.yml:/etc/promtail/config.yml

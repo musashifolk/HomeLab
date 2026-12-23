@@ -1,0 +1,6 @@
+.env
+monitoring/secrets/
+minecraft/data/
+pihole/etc-pihole/
+pihole/etc-dnsmasq.d/
+uptime-kuma/data/

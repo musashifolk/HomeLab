@@ -36,10 +36,11 @@ services:
     restart: unless-stopped
 
   alertmanager:
-    image: prom/alertmanager:v0.27.0
+    image: prom/alertmanager:v0.35.1
     container_name: alertmanager
     volumes:
       - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - ./secrets:/etc/alertmanager/secrets:ro
     networks:
       - traefik_default
     labels:

@@ -4,8 +4,8 @@ services:
     container_name: pihole
     environment:
       TZ: 'Asia/Kolkata'
-      WEBPASSWORD: '${PIHOLE_PASSWORD}'
-      DNSMASQ_LISTENING: all
+      FTLCONF_webserver_api_password: '${PIHOLE_PASSWORD:?missing in pihole/.env}'
+      FTLCONF_dns_listeningMode: 'ALL'
     volumes:
       - ./etc-pihole:/etc/pihole
       - ./etc-dnsmasq.d:/etc/dnsmasq.d

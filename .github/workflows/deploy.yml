@@ -6,21 +6,36 @@ on:
       - main
 
 jobs:
-  deploy:
-    runs-on: self-hosted
+  validate:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Sync service files
+      - name: Validate compose files
+        env:
+          TRAEFIK_DASHBOARD_AUTH: dummy
+          PIHOLE_PASSWORD: dummy
+          PLAYIT_SECRET_KEY: dummy
         run: |
-          rsync -av --checksum $GITHUB_WORKSPACE/traefik/ /home/nusheen/traefik/
-          rsync -av --checksum $GITHUB_WORKSPACE/portainer/ /home/nusheen/portainer/
-          rsync -av --checksum $GITHUB_WORKSPACE/monitoring/ /home/nusheen/monitoring/
-          rsync -av --checksum $GITHUB_WORKSPACE/uptime-kuma/ /home/nusheen/uptime-kuma/
-          rsync -av --checksum $GITHUB_WORKSPACE/minecraft/ /home/nusheen/minecraft/
-          rsync -av --checksum $GITHUB_WORKSPACE/pihole/ /home/nusheen/pihole/
-          rsync -av --checksum $GITHUB_WORKSPACE/loki/ /home/nusheen/loki/
+          for f in */docker-compose.yml; do
+            docker compose -f "$f" config -q
+          done
+
+      - name: Scan for secrets
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          exit-code: '1'
+
+  deploy:
+    needs: validate
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
       - name: Deploy all services
         run: |

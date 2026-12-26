@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -37,12 +40,16 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
+      - name: Sync service files
+        run: |
+          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki; do
+            rsync -av --checksum "$GITHUB_WORKSPACE/$s/" "/home/nusheen/$s/"
+          done
+
       - name: Deploy all services
         run: |
-          cd /home/nusheen/traefik && docker compose pull && docker compose up -d
-          cd /home/nusheen/portainer && docker compose pull && docker compose up -d
-          cd /home/nusheen/monitoring && docker compose pull && docker compose up -d
-          cd /home/nusheen/uptime-kuma && docker compose pull && docker compose up -d
-          cd /home/nusheen/minecraft && docker compose pull && docker compose up -d
-          cd /home/nusheen/pihole && docker compose pull && docker compose up -d
-          cd /home/nusheen/loki && docker compose pull && docker compose up -d
+          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki; do
+            cd "/home/nusheen/$s"
+            docker compose pull
+            docker compose up -d
+          done

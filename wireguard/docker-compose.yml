@@ -1,6 +1,6 @@
 services:
   wireguard:
-    image: linuxserver/wireguard:1.0.20210914
+    image: linuxserver/wireguard:1.0.20260223-r0-ls134
     container_name: wireguard
     cap_add:
       - NET_ADMIN

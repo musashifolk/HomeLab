@@ -19,7 +19,6 @@ jobs:
         env:
           TRAEFIK_DASHBOARD_AUTH: dummy
           PIHOLE_PASSWORD: dummy
-          PLAYIT_SECRET_KEY: dummy
         run: |
           for f in */docker-compose.yml; do
             docker compose -f "$f" config -q
@@ -42,14 +41,14 @@ jobs:
 
       - name: Sync service files
         run: |
-          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki wireguard; do
+          for s in traefik portainer monitoring uptime-kuma pihole loki wireguard; do
             mkdir -p "/home/nusheen/$s"
             rsync -av --checksum "$GITHUB_WORKSPACE/$s/" "/home/nusheen/$s/"
           done
 
       - name: Deploy all services
         run: |
-          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki wireguard; do
+          for s in traefik portainer monitoring uptime-kuma pihole loki wireguard; do
             cd "/home/nusheen/$s"
             docker compose pull
             case "$s" in

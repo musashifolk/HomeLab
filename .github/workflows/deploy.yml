@@ -42,14 +42,18 @@ jobs:
 
       - name: Sync service files
         run: |
-          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki; do
+          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki wireguard; do
+            mkdir -p "/home/nusheen/$s"
             rsync -av --checksum "$GITHUB_WORKSPACE/$s/" "/home/nusheen/$s/"
           done
 
       - name: Deploy all services
         run: |
-          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki; do
+          for s in traefik portainer monitoring uptime-kuma minecraft pihole loki wireguard; do
             cd "/home/nusheen/$s"
             docker compose pull
-            docker compose up -d
+            case "$s" in
+              monitoring|loki) docker compose up -d --force-recreate ;;
+              *) docker compose up -d ;;
+            esac
           done

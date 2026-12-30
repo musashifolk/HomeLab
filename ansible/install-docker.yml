@@ -51,3 +51,8 @@
         name: docker
         enabled: yes
         state: started
+
+    - name: Create the shared Docker network
+      shell: docker network inspect traefik_default >/dev/null 2>&1 || { docker network create traefik_default && echo created; }
+      register: net
+      changed_when: "'created' in net.stdout"

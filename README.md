@@ -1,40 +1,81 @@
-# Homelab
+# HomeLab
 
-A self-hosted homelab built on an old laptop running Debian 13, managed with Docker.
+A self hosted homelab built on an old laptop running Debian 13. Everything runs in Docker and each push to `main` is checked and deployed automatically.
+
+![Architecture diagram](docs/images/architecture.png)
 
 ## Stack
 
-| Logo | Name | Description |
-|------|------|-------------|
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" width="32"/> | [Docker](https://docker.com) | Container runtime for all services |
-| <img src="https://raw.githubusercontent.com/traefik/traefik/master/docs/content/assets/img/traefik.logo.png" width="32"/> | [Traefik](https://traefik.io) | Reverse proxy that routes traffic by domain name |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prometheus/prometheus-original.svg" width="32"/> | [Prometheus](https://prometheus.io) | Metrics collection and storage |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grafana/grafana-original.svg" width="32"/> | [Grafana](https://grafana.com) | Visualization and dashboards |
-| <img src="https://raw.githubusercontent.com/pi-hole/AdminLTE/master/img/logo.svg" width="32"/> | [Pi-hole](https://pi-hole.net) | Network-wide DNS ad blocker |
-| <img src="https://raw.githubusercontent.com/louislam/uptime-kuma/master/public/icon.svg" width="32"/> | [Uptime Kuma](https://github.com/louislam/uptime-kuma) | Service uptime monitoring |
-| <img src="https://raw.githubusercontent.com/portainer/portainer/develop/app/assets/images/logo_alt.svg" width="32"/> | [Portainer](https://portainer.io) | Docker container management UI |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ansible/ansible-original.svg" width="32"/> | [Ansible](https://ansible.com) | Automates infrastructure setup and configuration |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg" width="32"/> | [GitHub Actions](https://github.com/features/actions) | CI/CD pipeline for automated deployments |
-| <img src="https://raw.githubusercontent.com/grafana/loki/main/docs/sources/logo.png" width="32"/> | [Loki](https://grafana.com/oss/loki) | Log aggregation for all containers |
-| <img src="https://raw.githubusercontent.com/containrrr/watchtower/main/docs/assets/watchtower-sq180.png" width="32"/> | [Watchtower](https://containrrr.dev/watchtower) | Automatically updates containers when new images are available |
-| <img src="https://raw.githubusercontent.com/aquasecurity/trivy/main/docs/imgs/logo.png" width="32"/> | [Trivy](https://trivy.dev) | Container image vulnerability scanning in CI |
-| <img src="https://raw.githubusercontent.com/prometheus/alertmanager/main/doc/logo.svg" width="32"/> | [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager) | Handles alerts from Prometheus and routes them to Discord |
-| <img src="https://raw.githubusercontent.com/grafana/loki/main/docs/sources/logo.png" width="32"/> | [Promtail](https://grafana.com/docs/loki/latest/send-data/promtail) | Log shipper that collects Docker container logs |
-| <img src="https://raw.githubusercontent.com/itzg/docker-minecraft-server/master/docs/img/steve.png" width="32"/> | [PaperMC](https://papermc.io) | Self-hosted Minecraft server |
-| <img src="https://playit.gg/img/logo.svg" width="32"/> | [Playit.gg](https://playit.gg) | Tunnel for external access without port forwarding |
+| Logo | Name | What it does |
+|:---:|------|------|
+| <img src="docs/logos/docker.png" width="32" alt="Docker"> | [Docker](https://docker.com) | Runs every service in a container |
+| <img src="docs/logos/traefik.png" width="32" alt="Traefik"> | [Traefik](https://traefik.io) | Reverse proxy for the local domains |
+| <img src="docs/logos/pi-hole.png" width="32" alt="Pi-hole"> | [Pi-hole](https://pi-hole.net) | DNS server with ad blocking |
+| <img src="docs/logos/wireguard.png" width="32" alt="WireGuard"> | [WireGuard](https://www.wireguard.com) | VPN (not yet tested from outside my network) |
+| <img src="docs/logos/prometheus.png" width="32" alt="Prometheus"> | [Prometheus](https://prometheus.io) | Collects metrics and checks alert rules |
+| <img src="docs/logos/alertmanager.png" width="32" alt="Alertmanager"> | [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/) | Sends alerts to Discord |
+| <img src="docs/logos/grafana.png" width="32" alt="Grafana"> | [Grafana](https://grafana.com) | Dashboards |
+| <img src="docs/logos/loki.png" width="32" alt="Loki"> | [Loki](https://grafana.com/oss/loki/) | Stores container logs for 7 days |
+| <img src="docs/logos/alloy.png" width="32" alt="Alloy"> | [Alloy](https://grafana.com/docs/alloy/latest/) | Collects the logs and sends them to Loki |
+| <img src="docs/logos/uptime-kuma.png" width="32" alt="Uptime Kuma"> | [Uptime Kuma](https://github.com/louislam/uptime-kuma) | Checks that services are up |
+| <img src="docs/logos/portainer.png" width="32" alt="Portainer"> | [Portainer](https://www.portainer.io) | Web interface for Docker |
+| <img src="docs/logos/ansible.png" width="32" alt="Ansible"> | [Ansible](https://www.ansible.com) | Installs Docker on the server |
+| <img src="docs/logos/github-actions.svg" width="32" alt="GitHub Actions"> | [GitHub Actions](https://github.com/features/actions) | Tests and deploys every push |
+| <img src="docs/logos/trivy.png" width="32" alt="Trivy"> | [Trivy](https://trivy.dev) | Scans the repository for leaked secrets |
 
-## Architecture
+## Screenshots
 
-- All services run in Docker containers
-- Traefik handles routing via local domains (portainer.local, grafana.local etc)
-- Pi-hole acts as DNS server for all devices on the network
-- Monitoring via Prometheus scraping Node Exporter, visualized in Grafana
-- Logs aggregated via Promtail → Loki, visualized in Grafana alongside metrics
-- Security scanning via Trivy on every push — blocks deployments with CRITICAL/HIGH CVEs
+### Server metrics in Grafana
+I use the community dashboard Node Exporter Full.
 
-## Setup Notes
+![Grafana dashboard](docs/images/grafana.png)
 
-Each service has its own `docker-compose.yml`. Services are connected via a shared Docker network (`traefik_default`) so Traefik can route to all of them.
+### Alerts in Discord
+![Discord alert](docs/images/discord-alert.png)
 
-Sensitive values like passwords and API keys are kept in `.env` files (not committed). See `.env.example` for required variables.
+### Uptime Kuma
+![Uptime Kuma monitors](docs/images/uptime-kuma.png)
 
+### Deployment pipeline
+![Successful pipeline run](docs/images/pipeline.png)
+
+## How deployment works
+
+1. I push a change from my Arch laptop
+2. GitHub checks the Compose files and scans for secrets
+3. If both pass the runner on the server copies the files and restarts what changed
+
+Prometheus, Grafana and the rest of the monitoring stack are recreated on each deploy so config changes are picked up.
+
+## Setup
+
+1. Install Docker
+
+   ```bash
+   ansible-playbook -i ansible/inventory.ini ansible/install-docker.yml --ask-become-pass
+   ```
+
+2. Add a GitHub Actions runner on the server
+3. Create these files on the server
+
+   | File | Content |
+   |------|------|
+   | `~/traefik/.env` | `TRAEFIK_DASHBOARD_AUTH='user:hash'` |
+   | `~/pihole/.env` | `PIHOLE_PASSWORD='yourpassword'` |
+   | `~/monitoring/secrets/discord_webhook` | Your Discord webhook URL |
+
+4. Push to `main`
+5. Add the `.local` names to `/etc/hosts` on your own computer
+
+The paths use my username `nusheen` so change them to yours.
+
+## Limitations
+
+* No HTTPS yet
+* No automatic backups
+* Dashboards are not saved in the repository
+* The repository is public and uses a self hosted runner so outside pull requests need my approval
+
+## Problems I solved
+
+See the [troubleshooting log](docs/troubleshooting.md).
